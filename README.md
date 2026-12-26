@@ -18,8 +18,10 @@ Berlaku untuk macOS dan iPad.
 
 1. Pasang plugin komunitas **BRAT** dan aktifkan.
 2. Buka Settings > BRAT, lalu di bagian Beta themes pilih **Add beta theme**.
-3. Masukkan `Shidiq/obsidian-theme-eye`. BRAT memasang theme dan langsung mengaktifkannya.
+3. Masukkan `Shidiq/obsidian-theme-eye`, tanpa akhiran `.git`. BRAT memasang theme dan langsung mengaktifkannya.
 4. Setel Settings > Appearance > Font size ke **18** di setiap perangkat. Obsidian menyimpan ukuran ini per perangkat dan theme tidak menimpanya.
+
+Jika muncul pesan "There is no theme.css or theme-beta.css file", periksa alamatnya. Alamat clone yang berakhiran `.git` selalu gagal di BRAT. Pesan yang sama juga muncul jika `raw.githubusercontent.com` tidak bisa diakses dari jaringanmu.
 
 BRAT mengambil `theme.css` dan `manifest.json` dari branch `main`, jadi pembaruan mengikuti isi branch itu, bukan halaman Releases.
 
@@ -90,3 +92,7 @@ Ubah satu pengaturan, baca paragraf yang sama beberapa menit, lalu kembalikan se
 - Di Live Preview, baris kode panjang dilipat, bukan di-scroll. Jarak paragrafnya lebih longgar karena baris kosong tetap dihitung, dan warna sintaks sedikit berbeda dari Reading view.
 - Di PDF, tabel dan rumus yang lebih lebar dari kertas terpotong.
 - Kontras plugin komunitas lain tidak diperiksa.
+
+## Lisensi
+
+[MIT](LICENSE)
