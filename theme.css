@@ -1,0 +1,542 @@
+/*
+obsidian-theme-eye 0.3.0
+
+DAFTAR ISI
+  1. Style Settings
+  2. Parameter
+  3. Tipografi
+  4. Warna gelap
+  5. Warna terang
+  6. Elemen konten
+  7. UI aplikasi
+  8. iPad dan layar sempit
+  9. Aturan yang tidak bisa lewat variabel
+ 10. Gerak dan cetak
+
+Rasio di komentar: kontras WCAG terhadap --background-primary mode itu.
+*/
+
+/* ==========================================================================
+   1. STYLE SETTINGS
+   Opsional. Tanpa plugin, nilai di bagian 2 yang berlaku.
+   ========================================================================== */
+
+/* @settings
+
+name: obsidian-theme-eye
+id: obsidian-theme-eye
+settings:
+  -
+    id: eye-heading-dark
+    title: Mode gelap
+    type: heading
+    level: 2
+  -
+    id: eye-text-level
+    title: Kecerahan teks isi
+    description: "Rasio terhadap latar normal. Redup di latar lebih terang turun ke sekitar 7:1, terang di latar lebih gelap naik ke sekitar 11:1."
+    type: class-select
+    allowEmpty: false
+    default: eye-text-normal
+    options:
+      -
+        label: Redup (8:1)
+        value: eye-text-dim
+      -
+        label: Normal (9:1)
+        value: eye-text-normal
+      -
+        label: Terang (10:1)
+        value: eye-text-bright
+  -
+    id: eye-dark-bg
+    title: Kecerahan latar
+    type: variable-select
+    default: '#24211E'
+    options:
+      -
+        label: Lebih gelap
+        value: '#1E1B18'
+      -
+        label: Normal
+        value: '#24211E'
+      -
+        label: Lebih terang
+        value: '#2B2824'
+  -
+    id: eye-dark-smoothing
+    title: Font smoothing di mode gelap
+    description: "Hanya berpengaruh di macOS. auto membuat goresan huruf lebih tebal."
+    type: variable-select
+    default: antialiased
+    options:
+      - antialiased
+      - auto
+  -
+    id: eye-heading-light
+    title: Mode terang
+    type: heading
+    level: 2
+  -
+    id: eye-light-smoothing
+    title: Font smoothing di mode terang
+    description: "Hanya berpengaruh di macOS."
+    type: variable-select
+    default: auto
+    options:
+      - auto
+      - antialiased
+  -
+    id: eye-heading-type
+    title: Teks isi
+    type: heading
+    level: 2
+  -
+    id: font-text-theme
+    title: Font isi
+    description: "Font yang dipilih di Settings > Appearance tetap didahulukan."
+    type: variable-select
+    default: var(--eye-font-sans)
+    options:
+      -
+        label: Sans (Avenir Next)
+        value: var(--eye-font-sans)
+      -
+        label: Serif (Charter)
+        value: var(--eye-font-serif)
+  -
+    id: font-weight
+    title: Weight
+    description: "Avenir Next hanya punya 400 dan 500: nilai di antaranya tampil sebagai 500. Charter tidak punya 500: semua nilai tampil sebagai 400."
+    type: variable-number-slider
+    default: 400
+    min: 400
+    max: 500
+    step: 25
+  -
+    id: line-height-normal
+    title: Line-height
+    type: variable-number-slider
+    default: 1.7
+    min: 1.4
+    max: 2
+    step: 0.05
+  -
+    id: eye-letter-spacing
+    title: Letter-spacing (em)
+    type: variable-number-slider
+    default: 0.005
+    min: 0
+    max: 0.03
+    step: 0.005
+    format: em
+  -
+    id: eye-line-width
+    title: Lebar baris
+    description: "Kelipatan ukuran teks. 34.5 kira-kira 70 karakter per baris dengan Avenir Next."
+    type: variable-number-slider
+    default: 34.5
+    min: 28
+    max: 42
+    step: 0.5
+  -
+    id: eye-bold-plain
+    title: Bold ikut warna teks isi
+    type: class-toggle
+    default: false
+  -
+    id: eye-italic-plain
+    title: Italic ikut warna teks isi
+    type: class-toggle
+    default: false
+
+*/
+
+/* ==========================================================================
+   2. PARAMETER
+   Nilai bawaan untuk pengaturan di atas.
+   ========================================================================== */
+
+body {
+  --eye-font-sans: "Avenir Next", "Seravek", system-ui, sans-serif;
+  --eye-font-serif: "Charter", "Iowan Old Style", Georgia, serif;
+
+  /* Ganti ke var(--eye-font-serif) untuk serif. */
+  --font-text-theme: var(--eye-font-sans);
+
+  /* Avenir Next punya 400 dan 500, Charter hanya 400. Nilai di antaranya
+     dibulatkan browser ke weight yang tersedia. */
+  --font-weight: 400;
+
+  --line-height-normal: 1.7;
+  --eye-letter-spacing: 0.005em;
+
+  /* Kelipatan ukuran teks: sekitar 70 karakter per baris dengan Avenir Next. */
+  --eye-line-width: 34.5;
+
+  /* Bold harus tetap di bawah teks isi, jadi keduanya diubah bersama. */
+  --eye-dark-text: #CDC4B6; /* 9.3 */
+  --eye-dark-bold: #DDBE8C; /* 9.0 */
+
+  /* lebih gelap #1E1B18 | normal #24211E | lebih terang #2B2824 */
+  --eye-dark-bg: #24211E;
+
+  /* antialiased = goresan lebih tipis | auto = bawaan macOS.
+     Hanya berpengaruh di macOS. */
+  --eye-dark-smoothing: antialiased;
+  --eye-light-smoothing: auto;
+}
+
+.eye-text-dim {
+  --eye-dark-text: #BFB6A8; /* 8.0 */
+  --eye-dark-bold: #CDB082; /* 7.7 */
+}
+
+.eye-text-bright {
+  --eye-dark-text: #D4CBBD; /* 10.0 */
+}
+
+/* ==========================================================================
+   3. TIPOGRAFI
+   Ukuran teks tidak diatur di sini: Obsidian menulis --font-text-size secara
+   inline dari Settings > Appearance > Font size, per perangkat.
+   ========================================================================== */
+
+body {
+  --font-monospace-theme: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --bold-modifier: 200;
+  --file-line-width: calc(var(--font-preferred-size) * var(--eye-line-width));
+
+  --h1-size: 1.75em;
+  --h2-size: 1.45em;
+  --h3-size: 1.25em;
+  --h4-size: 1.12em;
+  --h5-size: 1em;
+  --h6-size: 0.95em;
+
+  --h1-weight: 650;
+  --h2-weight: 650;
+  --h3-weight: 600;
+  --h4-weight: 600;
+  --h5-weight: 600;
+  --h6-weight: 600;
+
+  --h1-line-height: 1.25;
+  --h2-line-height: 1.25;
+  --h3-line-height: 1.3;
+  --h4-line-height: 1.35;
+  --h5-line-height: 1.35;
+  --h6-line-height: 1.35;
+}
+
+/* ==========================================================================
+   4. WARNA GELAP
+   ========================================================================== */
+
+.theme-dark {
+  --accent-h: 162;
+  --accent-s: 16%;
+  --accent-l: 34%;
+
+  --color-base-00: var(--eye-dark-bg);
+  --color-base-05: #272420;
+  --color-base-10: #292622;
+  --color-base-20: #2C2925;
+  --color-base-25: #322E2A;
+  --color-base-30: #3A3631;
+  --color-base-35: #46413B;
+  --color-base-40: #575149;
+  --color-base-50: #9A9083; /* 5.1 */
+  --color-base-60: #A0968A;
+  --color-base-70: #A79D8F; /* 6.0 */
+  --color-base-100: var(--eye-dark-text);
+
+  --color-red: #D19A8C;    /* 6.6 */
+  --color-orange: #D3A57E; /* 7.2 */
+  --color-yellow: #CDB67F; /* 8.1 */
+  --color-green: #A9B88A;  /* 7.6 */
+  --color-cyan: #9DB8B0;   /* 7.6 */
+  --color-blue: #9DB0C4;   /* 7.2 */
+  --color-purple: #B9A7C0; /* 7.1 */
+  --color-pink: #CFA3AC;   /* 7.2 */
+  --color-red-rgb: 209, 154, 140;
+  --color-orange-rgb: 211, 165, 126;
+  --color-yellow-rgb: 205, 182, 127;
+  --color-green-rgb: 169, 184, 138;
+  --color-cyan-rgb: 157, 184, 176;
+  --color-blue-rgb: 157, 176, 196;
+  --color-purple-rgb: 185, 167, 192;
+  --color-pink-rgb: 207, 163, 172;
+
+  --h1-color: #E0B88A; /* 8.7 */
+  --h2-color: #E0B88A;
+  --h3-color: #D3AE88; /* 7.8 */
+  --h4-color: #D3AE88;
+  --h5-color: #C2A68A; /* 7.0 */
+  --h6-color: #C2A68A;
+  --bold-color: var(--eye-dark-bold);
+  --italic-color: #C9B08C; /* 7.7 */
+  --code-normal: #D0B49A;  /* 8.1 */
+
+  --text-accent: #9DB8B0; /* 7.6 */
+  --text-accent-hover: #B3CAC3;
+  --text-on-accent: #F6F1E7;
+  --text-highlight-bg: #4A3F28;
+  --text-selection: #2E3732;
+}
+
+/* ==========================================================================
+   5. WARNA TERANG
+   ========================================================================== */
+
+.theme-light {
+  --accent-h: 171;
+  --accent-s: 35%;
+  --accent-l: 28%;
+
+  --color-base-00: #F6F1E7;
+  --color-base-05: #F3EDE2;
+  --color-base-10: #F0EADE;
+  --color-base-20: #ECE5D8;
+  --color-base-25: #E5DDCE;
+  --color-base-30: #DCD3C3;
+  --color-base-35: #CFC5B3;
+  --color-base-40: #B5AA98;
+  --color-base-50: #6F6659; /* 5.0 */
+  --color-base-60: #6D6457;
+  --color-base-70: #6B6255; /* 5.3 */
+  --color-base-100: #3D3730; /* 10.4 */
+
+  --color-red: #96402F;    /* 6.1 */
+  --color-orange: #8A4A1C; /* 6.1 */
+  --color-yellow: #6F5518; /* 6.2 */
+  --color-green: #4F6330;  /* 5.9 */
+  --color-cyan: #2F625A;   /* 6.2 */
+  --color-blue: #3D5C7C;   /* 6.2 */
+  --color-purple: #6B4C78; /* 6.4 */
+  --color-pink: #8A4258;   /* 6.2 */
+  --color-red-rgb: 150, 64, 47;
+  --color-orange-rgb: 138, 74, 28;
+  --color-yellow-rgb: 111, 85, 24;
+  --color-green-rgb: 79, 99, 48;
+  --color-cyan-rgb: 47, 98, 90;
+  --color-blue-rgb: 61, 92, 124;
+  --color-purple-rgb: 107, 76, 120;
+  --color-pink-rgb: 138, 66, 88;
+
+  --h1-color: #7A431A; /* 7.1 */
+  --h2-color: #7A431A;
+  --h3-color: #7F4E28; /* 6.2 */
+  --h4-color: #7F4E28;
+  --h5-color: #75563A; /* 5.9 */
+  --h6-color: #75563A;
+  --bold-color: #6A3A14;   /* 8.4 */
+  --italic-color: #765023; /* 6.3 */
+  --code-normal: #7A4526;  /* 6.9 */
+
+  --text-accent: #2F625A; /* 6.2 */
+  --text-accent-hover: #244C46;
+  --text-on-accent: #F6F1E7;
+  --text-highlight-bg: #EDDFB5;
+  --text-selection: #D9E5DE;
+  --highlight-opacity: 18%;
+}
+
+/* ==========================================================================
+   6. ELEMEN KONTEN
+   ========================================================================== */
+
+body {
+  /* Bawaan memakai opacity 0.7. Diganti warna redup dan garis putus-putus. */
+  --link-unresolved-opacity: 1;
+  --link-unresolved-color: var(--text-muted);
+  --link-unresolved-decoration-style: dashed;
+  --link-unresolved-decoration-color: currentcolor;
+
+  --list-spacing: 0.15em;
+  --checkbox-marker-color: var(--text-on-accent);
+
+  --blockquote-border-color: var(--background-modifier-border-focus);
+  --embed-border-start: 2px solid var(--background-modifier-border-focus);
+  --hr-thickness: 1px;
+
+  --callout-border-opacity: 0.25;
+  --callout-question: var(--color-yellow);
+  --callout-quote: var(--color-base-70);
+
+  --table-header-background: var(--background-primary-alt);
+  --table-line-height: 1.5;
+
+  /* Tugas selesai cukup diredupkan. Coretan ikut mengenai subtugas yang belum selesai. */
+  --checklist-done-decoration: none;
+
+  --highlight-opacity: 25%;
+}
+
+/* Baris kode panjang di-scroll di dalam wadahnya. Live Preview tetap melipat
+   baris karena tiap baris kode di editor berdiri sendiri. */
+.markdown-rendered pre,
+.markdown-rendered pre code {
+  white-space: pre;
+}
+
+.is-checked .task-list-item:not(.is-checked) {
+  color: var(--text-normal);
+}
+
+/* Tabel lebar di-scroll di wadahnya. Di Live Preview sudah bawaan Obsidian. */
+.el-table {
+  margin-block: var(--p-spacing);
+  overflow-x: auto;
+}
+
+.el-table > table {
+  margin-block: 0;
+}
+
+/* Rumus panjang di Reading view. Live Preview punya aturan yang sama dari Obsidian. */
+.math-block > mjx-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25em;
+}
+
+/* Tabel di dalam callout, kutipan, dan list tidak punya pembungkus .el-table. */
+:is(.callout-content, blockquote, li) > table {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* ==========================================================================
+   7. UI APLIKASI
+   Sidebar dan tab sudah memakai --text-muted dan --text-faint dari Obsidian.
+   ========================================================================== */
+
+body {
+  --status-bar-text-color: var(--text-faint);
+  --notice-color: var(--text-on-accent);
+
+  --shadow-s: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --shadow-l: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+/* ==========================================================================
+   8. IPAD DAN LAYAR SEMPIT
+   Class diperiksa di Obsidian 1.16.2: .is-tablet dipakai jika lebar dan tinggi
+   layar minimal 600px. Split View yang lebih sempit memakai .is-phone.
+   ========================================================================== */
+
+.is-mobile {
+  --nav-item-color: var(--text-muted);
+
+  /* Bawaan mobile memburamkan isi di belakang teks menu. */
+  --menu-backdrop-filter: none;
+  --prompt-backdrop-filter: none;
+  --suggestion-backdrop-filter: none;
+}
+
+/* Obsidian mobile memaksa latar #000 di mode gelap dan teks #000 di mode terang
+   dengan specificity lebih tinggi, jadi nilai bagian 4 dan 5 diulang di sini. */
+.is-mobile.theme-dark {
+  --color-base-00: var(--eye-dark-bg);
+  --color-base-10: #292622;
+  --color-base-20: #2C2925;
+}
+
+.is-mobile.theme-light {
+  --color-base-100: #3D3730;
+}
+
+.is-tablet {
+  --file-margins-x: var(--size-4-8);
+}
+
+/* ==========================================================================
+   9. ATURAN YANG TIDAK BISA LEWAT VARIABEL
+   ========================================================================== */
+
+.theme-dark {
+  -webkit-font-smoothing: var(--eye-dark-smoothing);
+}
+
+.theme-light {
+  -webkit-font-smoothing: var(--eye-light-smoothing);
+}
+
+.eye-bold-plain {
+  --bold-color: currentcolor;
+}
+
+.eye-italic-plain {
+  --italic-color: currentcolor;
+}
+
+.markdown-rendered,
+.cm-s-obsidian {
+  /* Obsidian tidak memakai --font-weight untuk paragraf biasa. */
+  font-weight: var(--font-weight);
+  letter-spacing: var(--eye-letter-spacing);
+}
+
+/* Bold italic memakai warna bold. */
+strong,
+b,
+.cm-strong {
+  --italic-color: var(--bold-color);
+}
+
+/* Di Live Preview, warna kutipan menimpa warna bold dan italic. */
+.cm-s-obsidian .cm-quote.cm-em {
+  color: var(--italic-color);
+}
+
+.cm-s-obsidian .cm-quote.cm-strong {
+  color: var(--bold-color);
+}
+
+/* Teks redup di atas highlight turun di bawah 4.5:1. */
+mark,
+.cm-highlight {
+  --link-unresolved-color: currentcolor;
+}
+
+/* Di heading, link, highlight, dan judul callout, bold dan italic ikut warna induknya. */
+h1, h2, h3, h4, h5, h6,
+.HyperMD-header,
+.callout-title,
+mark,
+.cm-link,
+.cm-hmd-internal-link,
+.markdown-rendered a {
+  --bold-color: currentcolor;
+  --italic-color: currentcolor;
+}
+
+/* ==========================================================================
+   10. GERAK DAN CETAK
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  body {
+    --anim-duration-superfast: 1ms;
+    --anim-duration-fast: 1ms;
+    --anim-duration-moderate: 1ms;
+    --anim-duration-slow: 1ms;
+  }
+}
+
+/* Saat ekspor PDF, Obsidian sendiri mengganti .theme-dark menjadi .theme-light. */
+@media print {
+  .theme-light {
+    --color-base-00: #FFFFFF;
+  }
+
+  /* Di kertas tidak ada scroll, jadi baris kode panjang dilipat. */
+  .markdown-rendered pre,
+  .markdown-rendered pre code {
+    white-space: pre-wrap;
+  }
+}
